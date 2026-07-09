@@ -1,0 +1,5 @@
+system,metric,score
+sphericity,answer_relevancy,0.969
+sphericity,faithfulness,0.996
+plain_gpt,answer_relevancy,0.837
+plain_gpt,faithfulness,N/A (no retrieval context)

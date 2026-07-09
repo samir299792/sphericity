@@ -1,0 +1,33 @@
+Flask==3.1.2
+gunicorn==23.0.0
+
+faiss-cpu==1.8.0
+numpy==1.26.4
+
+# SBERT / rerank (pulls transformers & tokenizers as deps)
+sentence-transformers==3.1.1
+
+openai==2.5.0
+requests==2.32.5
+python-dotenv==1.1.1
+
+# PDF parsing (real package name is PyMuPDF; do NOT keep PyMuPDFb)
+PyMuPDF==1.24.9
+
+# LightRAG + its light deps (pin explicitly so no compile)
+tiktoken==0.7.0
+backoff==2.2.1
+jsonlines==4.0.0
+nest-asyncio==1.6.0
+PyYAML==6.0.3
+tqdm==4.67.1
+Jinja2==3.1.6
+
+google-auth==2.35.0
+google-auth-oauthlib==1.2.0
+authlib==1.3.2
+
+
+
+# Force CPU-only PyTorch to avoid CUDA blobs (critical!)
+torch==2.4.1

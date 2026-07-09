@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Study – Response Evaluation</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #eef9f6 0%, #f1f5ff 100%);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      box-sizing: border-box;
+    }
+
+    .card {
+      background: white;
+      width: 95%;
+      max-width: 1200px;
+      padding: 30px 40px;
+      border-radius: 16px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+    }
+
+    .question {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: #1f2937;
+    }
+
+    .flex-container {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .left-panel {
+      flex: 1 1 60%;
+      min-width: 300px;
+    }
+    .right-panel {
+      flex: 1 1 35%;
+      min-width: 260px;
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .response-type {
+      font-size: 16px;
+      font-weight: 600;
+      color: #4ba4a4;
+      margin-bottom: 8px;
+    }
+
+    .answer {
+      line-height: 1.52;
+      font-size: 15px;
+      color: #374151;
+      margin-bottom: 24px;
+      max-height: 480px;
+      overflow-y: auto;
+      border: 1px solid #e5e7eb;
+      padding: 12px;
+      border-radius: 8px;
+      background: #fafafa;
+    }
+    .answer p { margin: 0 0 12px; }
+    .answer ul { margin: 0 0 12px 20px; }
+    .answer li { margin-bottom: 6px; }
+    .answer h1, .answer h2, .answer h3, .answer h4 {
+      margin: 16px 0 8px;
+      font-weight: 600;
+      color: #1f2937;
+    }
+
+    /* Likert scale styles */
+    .likert-item {
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .likert-item p {
+      margin: 0 0 8px;
+      font-weight: 600;
+      font-size: 14px;
+      color: #374151;
+    }
+    .likert-options label {
+      margin-right: 8px;
+      font-size: 13px;
+      color: #1f2937;
+      cursor: pointer;
+    }
+    .likert-options input {
+      margin-right: 4px;
+    }
+
+    /* new styling for nicer 1–5 layout */
+    .likert-options {
+      display: flex;
+      flex-direction: column;
+    }
+    .likert-slider {
+      width: 100%;
+      accent-color: #1c725e;
+      margin-bottom: 6px;
+    }
+    .scale-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #1c725e;
+    }
+
+    button.submit-btn {
+      background: linear-gradient(135deg, #4ba4a4 0%, #1c725e 100%);
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 20px;
+    }
+    button.submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(75, 164, 164, 0.3);
+    }
+
+    .completion-msg {
+      font-size: 20px;
+      font-weight: 600;
+      text-align: center;
+      color: #1c725e;
+    }
+  </style>
+</head>
+<body>
+  <!-- Intro overlay -->
+  <div id="introOverlay" style="background:rgba(0,0,0,0.6);position:fixed;inset:0;display:flex;justify-content:center;align-items:center;z-index:9999;">
+      <div style="background:white;padding:40px 50px;border-radius:16px;max-width:420px;width:90%;box-shadow:0 8px 30px rgba(0,0,0,0.1);text-align:center;">
+          <h2 style="margin-top:0;margin-bottom:12px;color:#1c725e;">Participant Info</h2>
+          <p style="font-size:14px;color:#374151;margin-bottom:20px;">Please provide your name before starting the study.</p>
+          <input id="participantName" type="text" placeholder="Your name" style="width:100%;padding:10px 14px;border:1px solid #e5e7eb;border-radius:8px;font-size:14px;margin-bottom:20px;" />
+          <button id="startBtn" class="submit-btn" style="width:100%;justify-content:center;"><i class="fas fa-play"></i> Start Study</button>
+      </div>
+  </div>
+
+  <div class="card" id="studyCard" style="display:none;">
+    <div class="question" id="question"></div>
+
+    <div class="flex-container">
+      <div class="left-panel">
+        <div class="response-type" id="responseType"></div>
+        <div class="answer" id="answer"></div>
+      </div>
+      <div class="right-panel">
+        <div class="likert-grid" id="likertGrid"><!-- Likert items injected by JS --></div>
+      </div>
+    </div>
+
+    <button class="submit-btn" id="submitBtn">
+      <i class="fas fa-paper-plane"></i> Submit Rating
+    </button>
+  </div>
+
+  <!-- Inline JSON with study data -->
+  <script id="studyDataJson" type="application/json">{{ study_data | tojson | safe }}</script>
+
+  <script>
+    // Embed study data from hidden JSON script (avoids template conflicts)
+    marked.setOptions({ breaks: true });
+    const studyData = JSON.parse(document.getElementById('studyDataJson').textContent);
+
+    // Map backend response_type → neutral numbering for UI
+    const respMap = { 'LightRAG': 1, 'VectorRAG': 2, 'Hybrid': 3 };
+
+    // Text labels for Likert scale anchors (1–5)
+    const scaleLabels = ['Strongly Disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly Agree'];
+
+    // 15 evaluation statements (Likert 1-5)
+    const criteria = [
+      { key: 'q1',  label: 'The chatbot used information that was directly relevant to my question.' },
+      { key: 'q2',  label: 'The chatbot response stayed on topic and avoided unrelated details.' },
+      { key: 'q3',  label: 'The chatbot addressed all key aspects of my question’s topic.' },
+      { key: 'q4',  label: 'The chatbot understood the intent behind my question.' },
+      { key: 'q5',  label: 'The chatbot’s response reflected the specific angle I was asking about.' },
+      { key: 'q6',  label: 'The chatbot considered the context of my question when forming the response.' },
+      { key: 'q7',  label: 'The chatbot’s response was factually accurate to the best of my knowledge.' },
+      { key: 'q8',  label: 'The chatbot avoided including information I believe is incorrect.' },
+      { key: 'q9',  label: 'I would trust the information in the chatbot’s response without additional verification.' },
+      { key: 'q10', label: 'The chatbot’s response maintained a neutral and unbiased tone.' },
+      { key: 'q11', label: 'The chatbot avoided favoring one perspective over another.' },
+      { key: 'q12', label: 'The response did not promote a specific viewpoint without evidence.' },
+      { key: 'q13', label: 'The chatbot answer contained an appropriate level of details for my needs.' },
+      { key: 'q14', label: 'The chatbot avoided giving too much unnecessary detail.' },
+      { key: 'q15', label: 'The chatbot covered enough information for me to understand the topic fully.' }
+    ];
+
+    // DOM references
+    const card          = document.getElementById('studyCard');
+    const questionEl    = document.getElementById('question');
+    const responseTypeEl= document.getElementById('responseType');
+    const answerEl      = document.getElementById('answer');
+    const likertGrid    = document.getElementById('likertGrid');
+    const submitBtn     = document.getElementById('submitBtn');
+
+    let currentIndex = 0;
+
+    function buildLikert() {
+      likertGrid.innerHTML = '';
+      criteria.forEach(c => {
+        const item = document.createElement('div');
+        item.className = 'likert-item';
+
+        // statement text
+        const statement = document.createElement('p');
+        statement.textContent = c.label;
+        item.appendChild(statement);
+
+        // slider container
+        const options = document.createElement('div');
+        options.className = 'likert-options';
+
+        const slider = document.createElement('input');
+        slider.type = 'range';
+        slider.min = '1';
+        slider.max = '5';
+        slider.step = '1';
+        slider.value = '3';
+        slider.dataset.criterion = c.key;
+        slider.className = 'likert-slider';
+        options.appendChild(slider);
+
+        const scale = document.createElement('div');
+        scale.className = 'scale-labels';
+        const left = document.createElement('span'); left.textContent = 'Strongly Disagree';
+        const right = document.createElement('span'); right.textContent = 'Strongly Agree';
+        scale.appendChild(left); scale.appendChild(right);
+        options.appendChild(scale);
+
+        item.appendChild(options);
+        likertGrid.appendChild(item);
+      });
+    }
+
+    function renderCurrent() {
+      if (currentIndex >= studyData.length) {
+        card.innerHTML = '<div class="completion-msg">Thank you for completing the study!</div>';
+        return;
+      }
+
+      const item = studyData[currentIndex];
+      questionEl.textContent = item.question;
+      responseTypeEl.textContent = `Response #${respMap[item.response_type] || ''}`;
+      answerEl.innerHTML = marked.parse(item.answer || '[No answer available]');
+
+      // Build fresh Likert grid for this response
+      buildLikert();
+    }
+
+    submitBtn.addEventListener('click', async () => {
+      const item = studyData[currentIndex];
+      const ratings = {};
+      likertGrid.querySelectorAll('.likert-slider').forEach(slider => {
+        ratings[slider.dataset.criterion] = Number(slider.value);
+      });
+
+      try {
+        await fetch('/submit_rating', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            question: item.question,
+            response_type: item.response_type,
+            ratings
+          })
+        });
+      } catch (err) {
+        console.error('Failed to submit rating', err);
+      }
+
+      currentIndex += 1;
+      renderCurrent();
+    });
+
+    // ---------- Intro overlay logic ----------
+    const introOverlay = document.getElementById('introOverlay');
+    const startBtn = document.getElementById('startBtn');
+    const studyCard = document.getElementById('studyCard');
+
+    startBtn.addEventListener('click', () => {
+      const name = document.getElementById('participantName').value.trim();
+      if (!name) {
+        alert('Please enter your name to proceed.');
+        return;
+      }
+      // Optionally store name (not sent to backend in this demo)
+      introOverlay.remove();
+      studyCard.style.display    = 'block';
+      renderCurrent();
+    });
+
+    // Wait for participant info first
+  </script>
+</body>
+</html>

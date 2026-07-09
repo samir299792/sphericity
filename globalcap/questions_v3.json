@@ -1,0 +1,640 @@
+{
+  "benchmark": "GlobalCAP",
+  "version": "0.3-natural-phrasing",
+  "description": "25-question grounded CAP-report benchmark: SpheriCity (vector-RAG) vs plain GPT-4o-mini (no retrieval). Questions phrased as natural user queries (report/CAP scaffolding removed; city names kept only to disambiguate). Even spread across counting, extremum, sorting, synthesis. Factual gold answers verified against chunks.json with page citations in supporting_sources. Synthesis gold answers are DRAFTS to be humanized by the researcher (marked needs_humanizing: true).",
+  "scoring_notes": {
+    "counting": "exact_match on numeric answer (tolerance)",
+    "extremum": "entity + figures present",
+    "sorting": "rank_correlation (Spearman) vs gold order",
+    "synthesis": "context-faithfulness (claims supported by retrieved chunks) + keypoint coverage; citation & hallucination flags"
+  },
+  "items": [
+    {
+      "id": "count-01",
+      "category": "counting",
+      "question": "In Santiago, how many distinct household packaging material categories are given individual recycling targets under Chile's EPR framework?",
+      "ground_truth": "Five categories: beverage cartons, metal, paper and cardboard, plastics, and glass.",
+      "answer_key": {
+        "number": 5,
+        "tolerance": 0
+      },
+      "must_include": [
+        "five",
+        "beverage carton",
+        "metal",
+        "paper",
+        "plastic",
+        "glass"
+      ],
+      "supporting_sources": [
+        {
+          "source": "santiago.pdf",
+          "page": 15
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "count-02",
+      "category": "counting",
+      "question": "In the Cape Girardeau litter survey, how many population tertiles (area types by ambient population) are litter composition results broken down into?",
+      "ground_truth": "Three tertiles (high, mid, and low ambient population count areas).",
+      "answer_key": {
+        "number": 3,
+        "tolerance": 0
+      },
+      "must_include": [
+        "three",
+        "tertile"
+      ],
+      "supporting_sources": [
+        {
+          "source": "cape_girardeau.pdf",
+          "page": 15
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "count-03",
+      "category": "counting",
+      "question": "How many cents does a resident receive per returned beverage container under Hawaii's HI-5 program in Hilo?",
+      "ground_truth": "5 cents per qualified beverage container.",
+      "answer_key": {
+        "number": 5,
+        "tolerance": 0
+      },
+      "must_include": [
+        "5 cent",
+        "HI-5"
+      ],
+      "supporting_sources": [
+        {
+          "source": "hilo.pdf",
+          "page": 7
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "count-04",
+      "category": "counting",
+      "question": "In the Walmart Foundation cohort of cities, what percentage had cigarettes as their top litter item?",
+      "ground_truth": "83% of the cities in the Walmart Foundation cohort had cigarettes as the top litter item.",
+      "answer_key": {
+        "number": 83,
+        "tolerance": 0
+      },
+      "must_include": [
+        "83%",
+        "cigarette"
+      ],
+      "supporting_sources": [
+        {
+          "source": "EPA Region 4 Tifton Georgetown Cherokee.pdf",
+          "page": 79
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "count-05",
+      "category": "counting",
+      "question": "In how many countries was the Circularity Assessment Protocol conducted for the MADDALENE cross-city study?",
+      "ground_truth": "Five countries: India, Indonesia, Malaysia, Panama, and Vietnam.",
+      "answer_key": {
+        "number": 5,
+        "tolerance": 0
+      },
+      "must_include": [
+        "five",
+        "India",
+        "Indonesia",
+        "Malaysia",
+        "Panama",
+        "Vietnam"
+      ],
+      "supporting_sources": [
+        {
+          "source": "MADDALENE Report CAP to Prevent Plastic Pollution.pdf",
+          "page": 1
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "count-06",
+      "category": "counting",
+      "question": "In the EPA Region 4 litter survey, how many materials accounted for nearly 75% of all litter, and what were they?",
+      "ground_truth": "Three materials: tobacco products (26%), food-related plastic packaging (25%), and plastic fragments (22%).",
+      "answer_key": {
+        "number": 3,
+        "tolerance": 0
+      },
+      "must_include": [
+        "three",
+        "tobacco",
+        "food",
+        "plastic fragment",
+        "75%"
+      ],
+      "supporting_sources": [
+        {
+          "source": "EPA Region 4 Tifton Georgetown Cherokee.pdf",
+          "page": 81
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "extremum-01",
+      "category": "extremum",
+      "question": "Which city has the higher per-capita daily waste generation: Miami or Seattle, and what are the two figures?",
+      "ground_truth": "Miami is higher: 3.6 kilograms per person per day in Miami versus 0.95 kilograms per capita per day in Seattle.",
+      "answer_key": {
+        "entity": "Miami",
+        "figures": [
+          "3.6",
+          "0.95"
+        ]
+      },
+      "must_include": [
+        "Miami",
+        "3.6",
+        "Seattle",
+        "0.95"
+      ],
+      "supporting_sources": [
+        {
+          "source": "miami.pdf",
+          "page": 10
+        },
+        {
+          "source": "cape_girardeau.pdf",
+          "page": 11
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "extremum-02",
+      "category": "extremum",
+      "question": "What recycling rate does Missouri have, and where does it rank nationally?",
+      "ground_truth": "Missouri has a 30% recycling rate and ranks 22nd in the country.",
+      "answer_key": {
+        "figures": [
+          "30%",
+          "22nd"
+        ]
+      },
+      "must_include": [
+        "30%",
+        "22nd",
+        "Missouri"
+      ],
+      "supporting_sources": [
+        {
+          "source": "cape_girardeau.pdf",
+          "page": 37
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "extremum-03",
+      "category": "extremum",
+      "question": "In the Cape Girardeau litter survey, what was the single most common litter ITEM in the high population area, and what percentage did it represent?",
+      "ground_truth": "Plastic fragments, at 40% of litter items in the high population area.",
+      "answer_key": {
+        "entity": "plastic fragments",
+        "figures": [
+          "40%"
+        ]
+      },
+      "must_include": [
+        "plastic fragment",
+        "40%"
+      ],
+      "supporting_sources": [
+        {
+          "source": "cape_girardeau.pdf",
+          "page": 46
+        }
+      ],
+      "verified": true,
+      "note": "SpheriCity previously answered 65% (the total-plastic-composition cell); 40% is the correct item-level figure."
+    },
+    {
+      "id": "extremum-04",
+      "category": "extremum",
+      "question": "Across the cities in the MADDALENE study, what percentage of fast-moving consumer goods (FMCG) were plastic items and packaging?",
+      "ground_truth": "Over 90% of fast-moving consumer goods were plastic items and packaging (with 78% of to-go items and 69% of all litter items also plastic).",
+      "answer_key": {
+        "figures": [
+          "90%"
+        ]
+      },
+      "must_include": [
+        "90%",
+        "fast-moving",
+        "FMCG"
+      ],
+      "supporting_sources": [
+        {
+          "source": "MADDALENE Report CAP to Prevent Plastic Pollution.pdf",
+          "page": 1
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "extremum-05",
+      "category": "extremum",
+      "question": "In Semarang, what percentage of litter was plastic, and what share of litter was FMCG products?",
+      "ground_truth": "79% of litter in Semarang was plastic, including 50% FMCG products (plastic food wrappers, tobacco packaging, bottles, and caps).",
+      "answer_key": {
+        "figures": [
+          "79%",
+          "50%"
+        ]
+      },
+      "must_include": [
+        "79%",
+        "50%",
+        "Semarang",
+        "plastic"
+      ],
+      "supporting_sources": [
+        {
+          "source": "MADDALENE Report CAP to Prevent Plastic Pollution.pdf",
+          "page": 7
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "extremum-06",
+      "category": "extremum",
+      "question": "What was Georgetown County's overall recycling rate in FY23 (including organics)?",
+      "ground_truth": "24% recycling rate including organics (11.2% without organics); the county recycled 12,800 tons of MSW.",
+      "answer_key": {
+        "figures": [
+          "24%"
+        ]
+      },
+      "must_include": [
+        "24%",
+        "Georgetown",
+        "organics"
+      ],
+      "supporting_sources": [
+        {
+          "source": "EPA Region 4 Tifton Georgetown Cherokee.pdf",
+          "page": 75
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "sort-01",
+      "category": "sorting",
+      "question": "In Santiago, rank these five household packaging materials from HIGHEST to LOWEST recycling target under Chile's framework: plastics, glass, metal, paper and cardboard, beverage cartons.",
+      "ground_truth": "1) Paper and cardboard (70%), 2) Glass (65%), 3) Beverage cartons (60%), 4) Metal (55%), 5) Plastics (45%).",
+      "answer_key": {
+        "gold_order": [
+          "paper and cardboard",
+          "glass",
+          "beverage cartons",
+          "metal",
+          "plastics"
+        ],
+        "values": {
+          "paper and cardboard": 70,
+          "glass": 65,
+          "beverage cartons": 60,
+          "metal": 55,
+          "plastics": 45
+        }
+      },
+      "must_include": [
+        "paper",
+        "70%",
+        "glass",
+        "65%",
+        "beverage carton",
+        "60%",
+        "metal",
+        "55%",
+        "plastic",
+        "45%"
+      ],
+      "supporting_sources": [
+        {
+          "source": "santiago.pdf",
+          "page": 15
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "sort-02",
+      "category": "sorting",
+      "question": "In the Cape Girardeau litter survey, rank the three population areas (high, mid, low) by the percentage of litter made up of plastic fragments, from highest to lowest.",
+      "ground_truth": "1) High (40%), 2) Low (25%), 3) Mid (20%).",
+      "answer_key": {
+        "gold_order": [
+          "high",
+          "low",
+          "mid"
+        ],
+        "values": {
+          "high": 40,
+          "low": 25,
+          "mid": 20
+        }
+      },
+      "must_include": [
+        "high",
+        "40%",
+        "low",
+        "25%",
+        "mid",
+        "20%"
+      ],
+      "supporting_sources": [
+        {
+          "source": "cape_girardeau.pdf",
+          "page": 46
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "sort-03",
+      "category": "sorting",
+      "question": "In the DETRITUS report, rank construction & demolition (C&D) waste versus municipal solid waste by per-capita generation, from highest to lowest, with figures.",
+      "ground_truth": "1) C&D waste (1.68 kg per capita), 2) Municipal solid waste (0.74 kg per capita per day).",
+      "answer_key": {
+        "gold_order": [
+          "c&d",
+          "municipal solid waste"
+        ],
+        "values": {
+          "c&d": 1.68,
+          "municipal solid waste": 0.74
+        }
+      },
+      "must_include": [
+        "1.68",
+        "0.74",
+        "C&D",
+        "municipal"
+      ],
+      "supporting_sources": [
+        {
+          "source": "DETRITUS Report.pdf",
+          "page": 1
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "sort-04",
+      "category": "sorting",
+      "question": "In the EPA Region 4 litter survey, rank the three dominant litter materials by their share of total litter, from highest to lowest, with percentages.",
+      "ground_truth": "1) Tobacco products (26%), 2) Food-related plastic packaging (25%), 3) Plastic fragments (22%).",
+      "answer_key": {
+        "gold_order": [
+          "tobacco",
+          "food",
+          "plastic fragments"
+        ],
+        "values": {
+          "tobacco": 26,
+          "food": 25,
+          "plastic fragments": 22
+        }
+      },
+      "must_include": [
+        "tobacco",
+        "26%",
+        "food",
+        "25%",
+        "plastic fragment",
+        "22%"
+      ],
+      "supporting_sources": [
+        {
+          "source": "EPA Region 4 Tifton Georgetown Cherokee.pdf",
+          "page": 81
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "sort-05",
+      "category": "sorting",
+      "question": "In Semarang, rank these three material categories by their share, from highest to lowest: FMCG products in litter, plastic in litter, organic material in overall waste composition.",
+      "ground_truth": "1) Plastic in litter (79%), 2) Organic material in waste composition (~60%), 3) FMCG products in litter (50%).",
+      "answer_key": {
+        "gold_order": [
+          "plastic",
+          "organic",
+          "fmcg"
+        ],
+        "values": {
+          "plastic": 79,
+          "organic": 60,
+          "fmcg": 50
+        }
+      },
+      "must_include": [
+        "plastic",
+        "79%",
+        "organic",
+        "60%",
+        "FMCG",
+        "50%"
+      ],
+      "supporting_sources": [
+        {
+          "source": "MADDALENE Report CAP to Prevent Plastic Pollution.pdf",
+          "page": 7
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "sort-06",
+      "category": "sorting",
+      "question": "In the MADDALENE study, rank the following by the percentage of items that are plastic, from highest to lowest: fast-moving consumer goods (FMCG), to-go items, all litter items.",
+      "ground_truth": "1) FMCG (over 90%), 2) To-go items (78%), 3) All litter items (69%).",
+      "answer_key": {
+        "gold_order": [
+          "fmcg",
+          "to-go",
+          "litter"
+        ],
+        "values": {
+          "fmcg": 90,
+          "to-go": 78,
+          "litter": 69
+        }
+      },
+      "must_include": [
+        "FMCG",
+        "90%",
+        "to-go",
+        "78%",
+        "litter",
+        "69%"
+      ],
+      "supporting_sources": [
+        {
+          "source": "MADDALENE Report CAP to Prevent Plastic Pollution.pdf",
+          "page": 1
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "synth-01",
+      "category": "synthesis",
+      "question": "What barriers and challenges to promoting circularity does Ann Arbor face?",
+      "ground_truth": "The Ann Arbor report cites politics, transportation, and storage as main barriers. Compostable plastics and the upcoming city-wide reuse system were also cited as points of concern. Interviewees noted strong local interest in circularity but difficulty knowing what individuals can do.",
+      "keypoints": [
+        "politics",
+        "transportation",
+        "storage",
+        "compostable plastics",
+        "reuse system"
+      ],
+      "supporting_sources": [
+        {
+          "source": "ann_arbor.pdf",
+          "page": 4
+        }
+      ],
+      "needs_humanizing": true
+    },
+    {
+      "id": "synth-02",
+      "category": "synthesis",
+      "question": "What opportunities for extended producer responsibility (EPR) exist in Chennai?",
+      "ground_truth": "Chennai could lead by working with top local brands and producers to create EPR Action Plans mandated by India's 2020 EPR Guidelines, targeting first the manufacturers and parent companies domestic to India or South Asia. There are opportunities for EPR schemes and revenues to increase collection, especially for hard-to-recycle multilayer plastics used in biscuit, candy, and snack packaging.",
+      "keypoints": [
+        "EPR",
+        "local brands",
+        "manufacturers",
+        "2020 EPR Guidelines",
+        "multilayer plastic"
+      ],
+      "supporting_sources": [
+        {
+          "source": "chennai.pdf",
+          "page": 66
+        }
+      ],
+      "needs_humanizing": true
+    },
+    {
+      "id": "synth-03",
+      "category": "synthesis",
+      "question": "What opportunities for EPR and local partnerships exist in Athens, Georgia?",
+      "ground_truth": "Athens has opportunities for partnerships in EPR initiatives given its domestic producers and manufacturers, including local EPR initiatives leveraging local industries such as sports, entertainment, restaurants, and retail. The report recommends leveraging proximity to Georgia and neighboring-state producers for sustainable-practice partnerships, and exploring business incentives for local producers.",
+      "keypoints": [
+        "EPR",
+        "partnerships",
+        "local producers",
+        "business incentives",
+        "proximity"
+      ],
+      "supporting_sources": [
+        {
+          "source": "athens.pdf",
+          "page": 48
+        }
+      ],
+      "needs_humanizing": true
+    },
+    {
+      "id": "synth-04",
+      "category": "synthesis",
+      "question": "What waste-management and sustainability challenges specific to a tourism economy does Aruba face?",
+      "ground_truth": "Aruba's report highlights concerns about overtourism and overconsumption, high operational costs making corporate sustainability difficult, and on-the-ground staff training/support for waste sorting as a significant implementation challenge. Some sustainability programs are driven top-down by multinational brands, and stakeholders saw EPR as useful for problematic streams like cars, e-waste, and appliances.",
+      "keypoints": [
+        "overtourism",
+        "overconsumption",
+        "operational costs",
+        "staff training",
+        "EPR"
+      ],
+      "supporting_sources": [
+        {
+          "source": "aruba.pdf",
+          "page": 4
+        }
+      ],
+      "needs_humanizing": true
+    },
+    {
+      "id": "synth-05",
+      "category": "synthesis",
+      "question": "What kinds of substitutes and alternatives to single-use plastics were assessed in Minneapolis?",
+      "ground_truth": "The Minneapolis report includes a cost analysis of reusable products and alternatives to plastic available in the city, material-type characterizations for consumer plastic items, and visual audits of recycling, drawing on work with nonprofit organizations.",
+      "keypoints": [
+        "reusable products",
+        "alternatives to plastic",
+        "cost analysis",
+        "material type characterization"
+      ],
+      "supporting_sources": [
+        {
+          "source": "minneapolis.pdf",
+          "page": 3
+        }
+      ],
+      "needs_humanizing": true
+    },
+    {
+      "id": "synth-06",
+      "category": "synthesis",
+      "question": "What opportunities and challenges around the informal waste sector and community engagement exist in Pune?",
+      "ground_truth": "The Pune report notes disconnects between local government, the community, and the informal waste sector, and between the formal and informal sectors. It recommends more awareness on litter impacts and reinstating community outreach directly between the municipal corporation (PMC) and the community. It highlights that 62% of the community is under 30 and could be engaged to facilitate change.",
+      "keypoints": [
+        "informal waste sector",
+        "disconnects",
+        "community outreach",
+        "awareness",
+        "62% under 30"
+      ],
+      "supporting_sources": [
+        {
+          "source": "pune.pdf",
+          "page": 9
+        }
+      ],
+      "needs_humanizing": true
+    },
+    {
+      "id": "synth-07",
+      "category": "synthesis",
+      "question": "What makes the Maldives especially vulnerable to plastic pollution and waste-management challenges?",
+      "ground_truth": "The Maldives is an island nation of nearly 1,200 small coral islands in the Indian Ocean. Its unique geography combined with intense tourism makes it particularly susceptible to plastic pollution and waste-management challenges. Small island communities like the Maldives contribute a small fraction of global plastic waste but suffer disproportionate impacts.",
+      "keypoints": [
+        "island nation",
+        "coral islands",
+        "intense tourism",
+        "geography",
+        "disproportionate impacts"
+      ],
+      "supporting_sources": [
+        {
+          "source": "maldives.pdf",
+          "page": 3
+        }
+      ],
+      "needs_humanizing": true
+    }
+  ]
+}

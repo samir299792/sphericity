@@ -1,0 +1,41 @@
+# Secrets — NEVER commit
+.env
+*.env
+**/.env
+
+# Virtual environments
+.venv/
+**/.venv/
+.venv-ragas/
+**/.venv-ragas/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Databases and logs (potentially sensitive)
+conversations.db
+*.db
+llm_debug_logs.csv
+*.log
+
+# Node
+node_modules/
+**/node_modules/
+
+# OS
+.DS_Store
+
+# Large build artifacts (keep source, not builds)
+frontend/dist/
+
+# Generated benchmark outputs (optional — keep if you want them public)
+generate_questions/generated_full/
+generate_questions/test/
+generate_questions/generated/
+generate_questions/generated_v2/
+*.code-workspace
+*.bak
+globalcap_*.png

@@ -1,0 +1,134 @@
+{
+  "benchmark": "GlobalCAP",
+  "version": "0.1-pilot",
+  "description": "Grounded CAP-report benchmark comparing SpheriCity (vector-RAG) vs plain GPT-4o-mini (no retrieval). Each item follows a RAGAS-compatible schema: question, ground_truth, plus supporting_sources for verification. Categories mirror the GlobalQA taxonomy (counting, extremum, sorting, synthesis) but are reframed to be answerable via top-k retrieval so they isolate the value of retrieval on CAP-specific content.",
+  "scoring_notes": {
+    "counting": "exact_match on the numeric answer (with tolerance)",
+    "extremum": "exact_match / keyword on the entity or figure",
+    "sorting": "rank_correlation (Spearman) vs gold ordering",
+    "synthesis": "llm_judge on faithfulness + must-include keypoints; also citation_present and hallucination flags"
+  },
+  "items": [
+    {
+      "id": "count-01",
+      "category": "counting",
+      "question": "According to the Santiago CAP report, how many distinct household packaging material categories are given individual recycling targets under Chile's EPR framework?",
+      "ground_truth": "Five categories: beverage cartons, metal, paper and cardboard, plastics, and glass.",
+      "answer_key": {"number": 5, "tolerance": 0},
+      "must_include": ["five", "beverage carton", "metal", "paper", "plastic", "glass"],
+      "supporting_sources": [{"source": "santiago.pdf", "page": 15}]
+    },
+    {
+      "id": "count-02",
+      "category": "counting",
+      "question": "In the Cape Girardeau CAP report's litter survey, how many population tertiles (area types by population count) are litter composition results broken down into?",
+      "ground_truth": "Three: high, mid, and low population count areas.",
+      "answer_key": {"number": 3, "tolerance": 0},
+      "must_include": ["three", "high", "mid", "low"],
+      "supporting_sources": [{"source": "cape_girardeau.pdf", "page": 46}]
+    },
+    {
+      "id": "count-03",
+      "category": "counting",
+      "question": "How many cents does a resident receive per returned beverage container under Hawaii's HI-5 program, as described in the Hilo CAP report?",
+      "ground_truth": "5 cents per qualified beverage container.",
+      "answer_key": {"number": 5, "tolerance": 0},
+      "must_include": ["5 cent", "HI-5"],
+      "supporting_sources": [{"source": "hilo.pdf", "page": 7}]
+    },
+    {
+      "id": "extremum-01",
+      "category": "extremum",
+      "question": "In the per-capita waste generation comparison cited in the CAP reports (e.g., Miami and Minneapolis reports), which city has the higher per-capita daily waste generation: Miami or Seattle, and what are the two figures?",
+      "ground_truth": "Miami is higher: 3.6 kilograms per person per day in Miami versus 0.95 kilograms per capita per day in Seattle.",
+      "answer_key": {"entity": "Miami", "figures": ["3.6", "0.95"]},
+      "must_include": ["Miami", "3.6", "Seattle", "0.95"],
+      "supporting_sources": [{"source": "miami.pdf", "page": 10}, {"source": "cape_girardeau.pdf", "page": 11}]
+    },
+    {
+      "id": "extremum-02",
+      "category": "extremum",
+      "question": "According to the Cape Girardeau CAP report, what recycling rate does Missouri have, and where does it rank nationally?",
+      "ground_truth": "Missouri has a 30% recycling rate and ranks 22nd in the country.",
+      "answer_key": {"figures": ["30%", "22nd"]},
+      "must_include": ["30%", "22nd", "Missouri"],
+      "supporting_sources": [{"source": "cape_girardeau.pdf", "page": 37}]
+    },
+    {
+      "id": "extremum-03",
+      "category": "extremum",
+      "question": "In the Cape Girardeau litter survey, what was the single most common litter item in the HIGH population area, and what percentage did it represent?",
+      "ground_truth": "Plastic fragments, at 40% of litter items in the high population area.",
+      "answer_key": {"entity": "plastic fragments", "figures": ["40%"]},
+      "must_include": ["plastic fragment", "40%"],
+      "supporting_sources": [{"source": "cape_girardeau.pdf", "page": 46}]
+    },
+    {
+      "id": "sort-01",
+      "category": "sorting",
+      "question": "Using the Santiago CAP report, rank these five household packaging materials from HIGHEST to LOWEST recycling target under Chile's framework: plastics, glass, metal, paper and cardboard, beverage cartons.",
+      "ground_truth": "1) Paper and cardboard (70%), 2) Glass (65%), 3) Beverage cartons (60%), 4) Metal (55%), 5) Plastics (45%).",
+      "answer_key": {"gold_order": ["paper and cardboard", "glass", "beverage cartons", "metal", "plastics"], "values": {"paper and cardboard": 70, "glass": 65, "beverage cartons": 60, "metal": 55, "plastics": 45}},
+      "must_include": ["paper", "70%", "glass", "65%", "beverage carton", "60%", "metal", "55%", "plastic", "45%"],
+      "supporting_sources": [{"source": "santiago.pdf", "page": 15}]
+    },
+    {
+      "id": "sort-02",
+      "category": "sorting",
+      "question": "Based on the Cape Girardeau litter survey, rank the three population areas (high, mid, low) by the percentage of litter made up of plastic fragments, from highest to lowest.",
+      "ground_truth": "1) High (40%), 2) Low (25%), 3) Mid (20%).",
+      "answer_key": {"gold_order": ["high", "low", "mid"], "values": {"high": 40, "low": 25, "mid": 20}},
+      "must_include": ["high", "40%", "low", "25%", "mid", "20%"],
+      "supporting_sources": [{"source": "cape_girardeau.pdf", "page": 46}]
+    },
+    {
+      "id": "sort-03",
+      "category": "sorting",
+      "question": "According to the DETRITUS report, rank construction & demolition (C&D) waste versus municipal solid waste by per-capita generation, from highest to lowest, with figures.",
+      "ground_truth": "1) C&D waste (1.68 kg per capita), 2) Municipal solid waste (0.74 kg per capita per day).",
+      "answer_key": {"gold_order": ["c&d", "municipal solid waste"], "values": {"c&d": 1.68, "municipal solid waste": 0.74}},
+      "must_include": ["1.68", "0.74", "C&D", "municipal"],
+      "supporting_sources": [{"source": "DETRITUS Report.pdf", "page": 1}]
+    },
+    {
+      "id": "synth-01",
+      "category": "synthesis",
+      "question": "What barriers and challenges to promoting circularity are described in the Ann Arbor CAP report?",
+      "ground_truth": "The Ann Arbor report cites politics, transportation, and storage as main barriers. Compostable plastics and the upcoming city-wide reuse system were also cited as points of concern. Interviewees noted strong local interest in circularity but difficulty knowing what individuals can do.",
+      "keypoints": ["politics", "transportation", "storage", "compostable plastics", "reuse system"],
+      "supporting_sources": [{"source": "ann_arbor.pdf", "page": 4}]
+    },
+    {
+      "id": "synth-02",
+      "category": "synthesis",
+      "question": "What opportunities for extended producer responsibility (EPR) does the Chennai CAP report identify?",
+      "ground_truth": "Chennai could lead by working with top local brands and producers to create EPR Action Plans mandated by India's 2020 EPR Guidelines, targeting first the manufacturers and parent companies domestic to India or South Asia. There are opportunities for EPR schemes and revenues to increase collection, especially for hard-to-recycle multilayer plastics used in biscuit, candy, and snack packaging.",
+      "keypoints": ["EPR", "local brands", "manufacturers", "2020 EPR Guidelines", "multilayer plastic"],
+      "supporting_sources": [{"source": "chennai.pdf", "page": 10}]
+    },
+    {
+      "id": "synth-03",
+      "category": "synthesis",
+      "question": "What opportunities does the Athens, Georgia CAP report identify for EPR and local partnerships?",
+      "ground_truth": "Athens has opportunities for partnerships in EPR initiatives given its domestic producers and manufacturers, including local EPR initiatives leveraging local industries such as sports, entertainment, restaurants, and retail. The report recommends leveraging proximity to Georgia and neighboring-state producers for sustainable-practice partnerships, and exploring business incentives for local producers.",
+      "keypoints": ["EPR", "partnerships", "local producers", "sports and entertainment", "business incentives"],
+      "supporting_sources": [{"source": "athens.pdf", "page": 4}]
+    },
+    {
+      "id": "synth-04",
+      "category": "synthesis",
+      "question": "What waste-management and sustainability challenges specific to a tourism economy does the Aruba CAP report describe?",
+      "ground_truth": "Aruba's report highlights concerns about overtourism and overconsumption, high operational costs making corporate sustainability difficult, and on-the-ground staff training/support for waste sorting as a significant implementation challenge. Some sustainability programs are driven top-down by multinational brands, and stakeholders saw EPR as useful for problematic streams like cars, e-waste, and appliances.",
+      "keypoints": ["overtourism", "overconsumption", "high operational costs", "staff training", "EPR", "e-waste"],
+      "supporting_sources": [{"source": "aruba.pdf", "page": 4}]
+    },
+    {
+      "id": "synth-05",
+      "category": "synthesis",
+      "question": "According to the Minneapolis CAP report, what kinds of substitutes and alternatives to single-use plastics were assessed in the city?",
+      "ground_truth": "The Minneapolis report includes a cost analysis of reusable products and alternatives to plastic available in the city, material-type characterizations for consumer plastic items, and visual audits of recycling, drawing on work with nonprofit organizations.",
+      "keypoints": ["reusable products", "alternatives to plastic", "cost analysis", "material type characterization"],
+      "supporting_sources": [{"source": "minneapolis.pdf", "page": 3}]
+    }
+  ]
+}

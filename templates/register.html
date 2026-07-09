@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create account • SpheriCity</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body { font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; background:#0f172a; display:flex; align-items:center; justify-content:center; height:100vh; margin:0; color:#e2e8f0; }
+    .card { background:#1e293b; border:1px solid rgba(148,163,184,0.15); border-radius:16px; padding:28px; width:100%; max-width:420px; box-shadow:0 16px 40px rgba(0,0,0,0.35); }
+    h1 { margin:0 0 6px 0; font-size:24px; font-weight:800; }
+    p { margin:0 0 20px 0; color:#94a3b8; }
+    .form-group { margin-bottom:14px; }
+    label { display:block; font-size:14px; font-weight:600; margin-bottom:6px; }
+    input { width:100%; padding:10px 12px; border-radius:10px; border:2px solid rgba(148,163,184,0.25); background:#0b1220; color:#e2e8f0; font-size:14px; box-sizing:border-box; }
+    input:focus { outline:none; border-color:#22c55e; box-shadow:0 0 0 3px rgba(34,197,94,0.18); }
+    .btn { width:100%; background:#22c55e; color:#0b1220; border:none; padding:12px 14px; border-radius:10px; font-weight:700; cursor:pointer; }
+    .btn:hover { background:#16a34a; }
+    .footer { margin-top:14px; text-align:center; font-size:13px; color:#94a3b8; }
+    .footer a { color:#22c55e; text-decoration:none; font-weight:600; }
+    .error { color:#ef4444; font-size:13px; display:none; margin-top:6px; }
+  </style>
+</head>
+<body>
+  <form class="card" action="/register" method="POST" onsubmit="return validate()">
+    <h1>Create your account</h1>
+    <p>Use your email to sign in next time.</p>
+    <div class="form-group" style="display:flex; gap:10px;">
+      <div style="flex:1;">
+        <label for="first_name">First name</label>
+        <input id="first_name" name="first_name" type="text" placeholder="Jane" />
+      </div>
+      <div style="flex:1;">
+        <label for="last_name">Last name</label>
+        <input id="last_name" name="last_name" type="text" placeholder="Doe" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" placeholder="you@example.com" required />
+    </div>
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" placeholder="••••••••" minlength="6" required />
+    </div>
+    <div class="form-group">
+      <label for="confirm">Confirm Password</label>
+      <input id="confirm" type="password" placeholder="••••••••" minlength="6" required />
+      <div id="err" class="error">Passwords do not match</div>
+    </div>
+    <button type="submit" class="btn">Create account</button>
+    <div class="footer">Already have an account? <a href="/">Sign in</a></div>
+  </form>
+  <script>
+    function validate(){
+      const p = document.getElementById('password').value;
+      const c = document.getElementById('confirm').value;
+      const err = document.getElementById('err');
+      if(p !== c){ err.style.display='block'; return false; }
+      err.style.display='none';
+      return true;
+    }
+  </script>
+</body>
+</html>
+
